@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>月趋势</h1>
+  <p><strong>关键词：</strong>{{ keyword }}</p>
+  <div class="action-row">
+    <a class="secondary-button" href="/aba/trend-export?site={{ site }}&scope={{ scope }}&keyword={{ keyword }}">导出趋势明细</a>
+  </div>
+  {% if rows %}
+  <div id="trend-chart" class="result-box">{{ chart_svg|safe }}</div>
+  <table class="scan-table">
+    <thead>
+      <tr>
+        <th>月份</th>
+        <th>搜索频率排名</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row["report_date"] }}</td>
+        <td>{{ row["搜索频率排名"] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>暂无该关键词的月度历史数据</p>
+  {% endif %}
+</section>
+{% endblock %}

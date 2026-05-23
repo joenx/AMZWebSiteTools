@@ -1,0 +1,15 @@
+[project]
+name = "amazon-template-filler"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi",
+  "jinja2",
+  "openpyxl",
+  "pydantic",
+  "python-multipart",
+  "uvicorn",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]

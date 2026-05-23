@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>模板扫描配置</h1>
+  <p><strong>站点：</strong>{{ site_code }}</p>
+  <p>请先确认该站点真正使用的工作表，再确认固定属性映射列。</p>
+
+  <form method="post" action="/settings/save-from-scan" class="settings-form">
+    <input type="hidden" name="scan_id" value="{{ scan_id }}">
+    <input type="hidden" name="site_code" value="{{ site_code }}">
+
+    <label>
+      <span>工作表</span>
+      <select name="worksheet_name">
+        {% for sheet_name in sheet_names %}
+          <option value="{{ sheet_name }}" {% if sheet_name == default_sheet %}selected{% endif %}>{{ sheet_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <h2>扫描列属性</h2>
+    <div class="scan-region">
+      <table class="scan-table">
+        <thead>
+          <tr>
+            <th>列号</th>
+            <th>第2行显示名</th>
+            <th>第3行字段名</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for column in columns %}
+            <tr>
+              <td>{{ column.excel_column }}</td>
+              <td>{{ column.display_name }}</td>
+              <td>{{ column.field_name }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>固定属性映射</h2>
+    <div class="field-grid">
+      <label><span>SKU列</span><select name="sku_column">{% for column in columns %}<option value="{{ column.excel_column }}">{{ column.excel_column }} | {{ column.display_name }} | {{ column.field_name }}</option>{% endfor %}</select></label>
+      <label><span>父子体列</span><select name="parent_child_column">{% for column in columns %}<option value="{{ column.excel_column }}">{{ column.excel_column }} | {{ column.display_name }} | {{ column.field_name }}</option>{% endfor %}</select></label>
+      <label><span>父体SKU列</span><select name="parent_sku_column">{% for column in columns %}<option value="{{ column.excel_column }}">{{ column.excel_column }} | {{ column.display_name }} | {{ column.field_name }}</option>{% endfor %}</select></label>
+      <label><span>标题列</span><select name="title_column">{% for column in columns %}<option value="{{ column.excel_column }}">{{ column.excel_column }} | {{ column.display_name }} | {{ column.field_name }}</option>{% endfor %}</select></label>
+      <label><span>颜色列</span><select name="color_column">{% for column in columns %}<option value="{{ column.excel_column }}">{{ column.excel_column }} | {{ column.display_name }} | {{ column.field_name }}</option>{% endfor %}</select></label>
+      <label><span>尺码列</span><select name="size_column">{% for column in columns %}<option value="{{ column.excel_column }}">{{ column.excel_column }} | {{ column.display_name }} | {{ column.field_name }}</option>{% endfor %}</select></label>
+      <label><span>五点列</span><select name="bullet_column">{% for column in columns %}<option value="{{ column.excel_column }}">{{ column.excel_column }} | {{ column.display_name }} | {{ column.field_name }}</option>{% endfor %}</select></label>
+      <label><span>商品描述列</span><select name="description_column">{% for column in columns %}<option value="{{ column.excel_column }}">{{ column.excel_column }} | {{ column.display_name }} | {{ column.field_name }}</option>{% endfor %}</select></label>
+      <label><span>ST关键词列</span><select name="st_keyword_column">{% for column in columns %}<option value="{{ column.excel_column }}">{{ column.excel_column }} | {{ column.display_name }} | {{ column.field_name }}</option>{% endfor %}</select></label>
+    </div>
+
+    <h2>长度规则</h2>
+    <div class="field-grid">
+      <label><span>父体标题上限</span><input type="number" name="parent_title_max" value="120" required></label>
+      <label><span>子体标题上限</span><input type="number" name="child_title_max" value="200" required></label>
+      <label><span>五点上限</span><input type="number" name="bullet_max" value="255" required></label>
+      <label><span>商品描述上限</span><input type="number" name="description_max" value="2000" required></label>
+      <label><span>ST关键词上限</span><input type="number" name="st_keyword_max" value="250" required></label>
+    </div>
+    <button type="submit">保存站点配置</button>
+  </form>
+</section>
+{% endblock %}

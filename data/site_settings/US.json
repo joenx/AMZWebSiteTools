@@ -1,0 +1,71 @@
+{
+  "site_code": "US",
+  "worksheet_name": "Template",
+  "data_start_row": 4,
+  "header_display_row": 2,
+  "header_field_row": 3,
+  "column_mappings": [
+    {
+      "role": "sku",
+      "excel_column": "B",
+      "display_name": "Seller SKU",
+      "field_name": "item_sku"
+    },
+    {
+      "role": "parent_child",
+      "excel_column": "C",
+      "display_name": "Parent Child",
+      "field_name": "parent_child"
+    },
+    {
+      "role": "parent_sku",
+      "excel_column": "D",
+      "display_name": "Parent SKU",
+      "field_name": "parent_sku"
+    },
+    {
+      "role": "title",
+      "excel_column": "E",
+      "display_name": "Title",
+      "field_name": "item_name"
+    },
+    {
+      "role": "color",
+      "excel_column": "F",
+      "display_name": "Color",
+      "field_name": "color_name"
+    },
+    {
+      "role": "size",
+      "excel_column": "G",
+      "display_name": "Size",
+      "field_name": "size_name"
+    },
+    {
+      "role": "bullet",
+      "excel_column": "H",
+      "display_name": "Bullet 1",
+      "field_name": "bullet_point1"
+    },
+    {
+      "role": "description",
+      "excel_column": "I",
+      "display_name": "Description",
+      "field_name": "product_description"
+    },
+    {
+      "role": "st_keyword",
+      "excel_column": "J",
+      "display_name": "Search Terms",
+      "field_name": "generic_keywords"
+    }
+  ],
+  "length_rules": {
+    "parent_title_max": 120,
+    "child_title_max": 200,
+    "bullet_max": 255,
+    "description_max": 2000,
+    "st_keyword_max": 250
+  },
+  "prohibited_terms": []
+}

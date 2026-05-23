@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>亚马逊模板填写工具</h1>
+  <p>本地网页工具，支持站点设置、网页填写、信息表往返和关键词清洗。</p>
+</section>
+<section class="card primary-card">
+  <h2>开始新任务</h2>
+  <form method="post" action="/start-task" enctype="multipart/form-data" class="settings-form">
+    <div class="field-grid">
+      <label>
+        <span>站点</span>
+        <select name="site_code" required>
+          {% for site in sites %}
+            <option value="{{ site.site_code }}">{{ site.site_code }} | {{ site.worksheet_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>模板文件</span>
+        <input type="file" name="template_file" accept=".xlsx,.xlsm" required>
+      </label>
+      <label>
+        <span>已保存方案</span>
+        <select name="scheme_name">
+          <option value="">不使用已保存方案</option>
+          {% for scheme in schemes %}
+            <option value="{{ scheme.name }}">{{ scheme.site_code }} | {{ scheme.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>填写方式</span>
+        <select name="flow_type" required>
+          <option value="browser">网页填写</option>
+          <option value="excel">信息表填写</option>
+        </select>
+      </label>
+    </div>
+
+    <h3>临时选择属性</h3>
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="selected_fields" value="item_name"> 标题</label>
+      <label><input type="checkbox" name="selected_fields" value="bullet_point1"> 五点1</label>
+      <label><input type="checkbox" name="selected_fields" value="product_description"> 商品描述</label>
+      <label><input type="checkbox" name="selected_fields" value="generic_keywords"> ST关键词</label>
+    </div>
+    <button type="submit">开始任务</button>
+  </form>
+</section>
+<section class="card">
+  <h2>常用工具</h2>
+  <div class="tool-grid">
+    <a class="workbench-item" href="/settings">
+      <strong>站点设置</strong>
+      <span>配置工作表映射、长度规则和站点固定规则。</span>
+    </a>
+    <a class="workbench-item" href="/keyword-cleaner">
+      <strong>关键词清洗</strong>
+      <span>检测违规词、删除命中行，并对结果去重。</span>
+    </a>
+    <a class="workbench-item" href="/copy-generation">
+      <strong>文案生成</strong>
+      <span>整合标题构建、五点描述和关键词组合功能。</span>
+    </a>
+    <a class="workbench-item" href="/aba">
+      <strong>ABA关键词分析</strong>
+      <span>导入历史 Full、单文件查看、双文件比较和月趋势分析。</span>
+    </a>
+    <div class="workbench-item">
+      <strong>网页填写</strong>
+      <span>上传模板后，在网页中填写本次选中的属性。</span>
+      <small>请先在上方开始新任务。</small>
+    </div>
+    <div class="workbench-item">
+      <strong>信息表填写</strong>
+      <span>导出精简信息表，离线填写后再上传回填。</span>
+      <small>请先在上方开始新任务。</small>
+    </div>
+  </div>
+</section>
+{% endblock %}

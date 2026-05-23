@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>站点设置</h1>
+  <p>为每个站点配置工作表映射、标题处理、长度规则和固定属性。</p>
+  <h2>首次站点配置</h2>
+  <form method="post" action="/settings/scan" enctype="multipart/form-data" class="settings-form">
+    <div class="field-grid">
+      <label><span>站点代码</span><input type="text" name="site_code" required></label>
+      <label><span>模板文件</span><input type="file" name="template_file" accept=".xlsx,.xlsm" required></label>
+    </div>
+    <button type="submit">扫描模板并开始配置</button>
+  </form>
+
+  <form method="post" action="/settings/save" class="settings-form">
+    <div class="field-grid">
+      <label><span>站点代码</span><input type="text" name="site_code" required></label>
+      <label><span>工作表</span><input type="text" name="worksheet_name" required></label>
+      <label><span>父体标题上限</span><input type="number" name="parent_title_max" required></label>
+      <label><span>子体标题上限</span><input type="number" name="child_title_max" required></label>
+      <label><span>五点上限</span><input type="number" name="bullet_max" required></label>
+      <label><span>商品描述上限</span><input type="number" name="description_max" required></label>
+      <label><span>ST关键词上限</span><input type="number" name="st_keyword_max" required></label>
+    </div>
+
+    <h2>固定列映射</h2>
+    <div class="mapping-grid">
+      <label><span>SKU列</span><input type="text" name="sku_column" required></label>
+      <label><span>SKU显示名</span><input type="text" name="sku_display_name" required></label>
+      <label><span>SKU字段名</span><input type="text" name="sku_field_name" required></label>
+
+      <label><span>父子体列</span><input type="text" name="parent_child_column" required></label>
+      <label><span>父子体显示名</span><input type="text" name="parent_child_display_name" required></label>
+      <label><span>父子体字段名</span><input type="text" name="parent_child_field_name" required></label>
+
+      <label><span>父体SKU列</span><input type="text" name="parent_sku_column" required></label>
+      <label><span>父体SKU显示名</span><input type="text" name="parent_sku_display_name" required></label>
+      <label><span>父体SKU字段名</span><input type="text" name="parent_sku_field_name" required></label>
+
+      <label><span>标题列</span><input type="text" name="title_column" required></label>
+      <label><span>标题显示名</span><input type="text" name="title_display_name" required></label>
+      <label><span>标题字段名</span><input type="text" name="title_field_name" required></label>
+
+      <label><span>颜色列</span><input type="text" name="color_column" required></label>
+      <label><span>颜色显示名</span><input type="text" name="color_display_name" required></label>
+      <label><span>颜色字段名</span><input type="text" name="color_field_name" required></label>
+
+      <label><span>尺码列</span><input type="text" name="size_column" required></label>
+      <label><span>尺码显示名</span><input type="text" name="size_display_name" required></label>
+      <label><span>尺码字段名</span><input type="text" name="size_field_name" required></label>
+
+      <label><span>五点列</span><input type="text" name="bullet_column" required></label>
+      <label><span>五点显示名</span><input type="text" name="bullet_display_name" required></label>
+      <label><span>五点字段名</span><input type="text" name="bullet_field_name" required></label>
+
+      <label><span>商品描述列</span><input type="text" name="description_column" required></label>
+      <label><span>商品描述显示名</span><input type="text" name="description_display_name" required></label>
+      <label><span>商品描述字段名</span><input type="text" name="description_field_name" required></label>
+
+      <label><span>ST关键词列</span><input type="text" name="st_keyword_column" required></label>
+      <label><span>ST关键词显示名</span><input type="text" name="st_keyword_display_name" required></label>
+      <label><span>ST关键词字段名</span><input type="text" name="st_keyword_field_name" required></label>
+    </div>
+    <button type="submit">保存站点设置</button>
+  </form>
+
+  <h2>已保存站点</h2>
+  {% if sites %}
+    <ul>
+      {% for site in sites %}
+        <li>{{ site.site_code }} | {{ site.worksheet_name }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>当前还没有保存任何站点配置。</p>
+  {% endif %}
+</section>
+{% endblock %}

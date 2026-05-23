@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>网页填写</h1>
+  <p><strong>站点：</strong>{{ site_code }}</p>
+  <p><strong>工作表：</strong>{{ worksheet_name }}</p>
+  <p><strong>模板链接数量：</strong>{{ link_count }}</p>
+  <p><strong>本次填写属性：</strong>{{ selected_field_labels|join("、") }}</p>
+</section>
+<script id="browser-validation-data" type="application/json">{{ browser_validation_data|safe }}</script>
+<form method="post" action="/fill/browser/export" class="card">
+  <input type="hidden" name="task_id" value="{{ task_id }}">
+  {% for field_name in selected_fields %}
+    <input type="hidden" name="selected_fields" value="{{ field_name }}">
+  {% endfor %}
+  {% for field_name in selected_fields %}
+    <h2>{{ field_labels[field_name] }}</h2>
+    <div class="bulk-panel">
+      <label for="{{ field_name }}__bulk">{{ field_labels[field_name] }}批量粘贴</label>
+      <textarea id="{{ field_name }}__bulk" name="{{ field_name }}__bulk" data-bulk-field="{{ field_name }}" rows="5" placeholder="一行对应一个链接"></textarea>
+      <button type="button" class="secondary-button" data-apply-bulk="{{ field_name }}">应用到下方输入框</button>
+    </div>
+    <div class="rows">
+      {% for row in rows %}
+        <label class="row-item">
+          <span>链接 {{ row.link_index }}</span>
+          <input type="text" name="{{ field_name }}__{{ row.link_index }}" value="">
+          {% if field_name == "item_name" %}
+            <small class="field-hint" id="validation-message-item_name-{{ row.link_index }}">等待输入</small>
+          {% endif %}
+        </label>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  <button type="submit">导出填写后的模板</button>
+</form>
+{% endblock %}

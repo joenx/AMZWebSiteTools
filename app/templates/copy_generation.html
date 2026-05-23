@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>文案生成</h1>
+  <p>这里整合标题构建、五点描述和关键词组合功能，统一接入站点违规词库。</p>
+</section>
+
+<section class="card">
+  <h2>共用违规词</h2>
+  <p>当前站点共用同一份违规词库。后续在这里统一查看和维护词表。</p>
+  <form method="post" enctype="multipart/form-data" action="/copy-generation/violation-terms" class="settings-form">
+    <div class="field-grid">
+      <label><span>站点代码</span><input type="text" name="site_code" value="DE"></label>
+      <label><span>词表文件</span><input type="file" name="terms_file" accept=".txt,.csv"></label>
+    </div>
+    <button type="submit" class="secondary-button">上传违规词表</button>
+  </form>
+  <div class="action-row">
+    <button type="button" class="secondary-button">查看违规词</button>
+    <form method="post" action="/copy-generation/violation-terms/clear">
+      <input type="hidden" name="site_code" value="DE">
+      <button type="submit" class="secondary-button">清空违规词</button>
+    </form>
+  </div>
+  <div class="result-box">当前已加载 {{ violation_terms_count }} 个违规词</div>
+  {% if violation_terms %}
+  <div class="result-box">当前词表：{{ violation_terms|join("、") }}</div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="tool-grid">
+    <a class="workbench-item" href="#title-section">
+      <strong>标题构建</strong>
+      <span>按模块组合生成标题，并检查长度与违规词。</span>
+    </a>
+    <a class="workbench-item" href="#bullet-section">
+      <strong>五点描述</strong>
+      <span>生成五点描述组合，保证组内句子不重复。</span>
+    </a>
+    <a class="workbench-item" href="#keyword-section">
+      <strong>关键词组合</strong>
+      <span>从关键词池中生成组合结果，支持去重和违规词过滤。</span>
+    </a>
+  </div>
+</section>
+
+<section class="card" id="title-section">
+  <h2>标题构建</h2>
+  <form method="post" action="/copy-generation/title" class="settings-form">
+    <div class="field-grid">
+      <label><span>站点代码</span><input type="text" name="site_code" value="{{ title_form.site_code if title_form else 'DE' }}"></label>
+      <label><span>标题上限</span><input type="number" name="max_chars" value="{{ title_form.max_chars if title_form else 149 }}"></label>
+      <label><span>生成条数</span><input type="number" name="generate_count" value="{{ title_form.generate_count if title_form else 20 }}"></label>
+    </div>
+    <div class="mapping-grid" id="title-modules">
+      {% for idx in range(1, title_module_count + 1) %}
+      <div class="row-item" data-title-module-row>
+        <label><span>模块 {{ idx }} 名称</span><input type="text" name="module_name_{{ idx }}" value="{{ title_form.modules[idx-1].name if title_form and title_form.modules|length >= idx else '' }}"></label>
+        <label><span>模块 {{ idx }} 顺序</span><input type="number" name="module_order_{{ idx }}" value="{{ title_form.modules[idx-1].order if title_form and title_form.modules|length >= idx else idx }}"></label>
+        <label><span>模块 {{ idx }} 词池</span><textarea name="module_text_{{ idx }}" rows="6">{{ title_form.modules[idx-1].text if title_form and title_form.modules|length >= idx else '' }}</textarea></label>
+        <div class="action-row">
+          <button type="button" class="secondary-button" data-move-title-module="up">上移</button>
+          <button type="button" class="secondary-button" data-move-title-module="down">下移</button>
+          <button type="button" class="secondary-button" data-remove-title-module>删除模块</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <template id="title-module-template">
+      <div class="row-item" data-title-module-row>
+        <label><span class="module-label">模块 __INDEX__ 名称</span><input type="text" name="module_name___INDEX__" value=""></label>
+        <label><span>模块 __INDEX__ 顺序</span><input type="number" name="module_order___INDEX__" value="__INDEX__"></label>
+        <label><span>模块 __INDEX__ 词池</span><textarea name="module_text___INDEX__" rows="6"></textarea></label>
+        <div class="action-row">
+          <button type="button" class="secondary-button" data-move-title-module="up">上移</button>
+          <button type="button" class="secondary-button" data-move-title-module="down">下移</button>
+          <button type="button" class="secondary-button" data-remove-title-module>删除模块</button>
+        </div>
+      </div>
+    </template>
+    <button type="button" data-add-title-module class="secondary-button">添加模块</button>
+    <button type="submit" name="module_count" value="{{ title_module_count + 1 }}" class="secondary-button">提交新增模块</button>
+    <p class="field-hint">提示：顺序数字越小，模块越靠前参与标题拼接。</p>
+    <button type="submit">生成标题</button>
+  </form>
+  {% if title_result %}
+  <div class="result-box">
+    <strong>生成结果</strong>
+    <ol class="preview-list">
+      {% for line in title_result.generated %}
+      <li>{{ line }}</li>
+      {% endfor %}
+    </ol>
+    <p>命中违规词：{{ title_result.violations_found|join("、") if title_result.violations_found else "无" }}</p>
+    <form method="post" action="/copy-generation/export">
+      <input type="hidden" name="export_kind" value="title">
+      {% for line in title_result.generated %}
+      <input type="hidden" name="generated_lines" value="{{ line }}">
+      {% endfor %}
+      <button type="submit" class="secondary-button">导出标题结果</button>
+    </form>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card" id="bullet-section">
+  <h2>五点描述</h2>
+  <form method="post" action="/copy-generation/bullet" class="settings-form">
+    <div class="field-grid">
+      <label><span>站点代码</span><input type="text" name="site_code" value="{{ bullet_form.site_code if bullet_form else 'DE' }}"></label>
+      <label><span>每条上限</span><input type="number" name="max_chars" value="{{ bullet_form.max_chars if bullet_form else 500 }}"></label>
+      <label><span>生成组数</span><input type="number" name="generate_count" value="{{ bullet_form.generate_count if bullet_form else 10 }}"></label>
+    </div>
+    <div class="mapping-grid">
+      {% for idx in range(1, 6) %}
+      <label><span>BP{{ idx }}</span><textarea name="bp{{ idx }}" rows="5">{{ bullet_form["bp" ~ idx] if bullet_form else '' }}</textarea></label>
+      {% endfor %}
+    </div>
+    <button type="submit">生成五点</button>
+  </form>
+  {% if bullet_result %}
+  <div class="result-box">
+    <strong>生成结果</strong>
+    {% for group in bullet_result.generated %}
+      <div class="row-item" style="margin-top:12px;">
+        {% for line in group %}
+        <div><strong>BP{{ loop.index }}：</strong>{{ line }}</div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <p>命中违规词：{{ bullet_result.violations_found|join("、") if bullet_result.violations_found else "无" }}</p>
+    <form method="post" action="/copy-generation/export">
+      <input type="hidden" name="export_kind" value="bullet">
+      {% for group in bullet_result.generated %}
+      <input type="hidden" name="generated_lines" value="{{ group|join(' | ') }}">
+      {% endfor %}
+      <button type="submit" class="secondary-button">导出五点结果</button>
+    </form>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card" id="keyword-section">
+  <h2>关键词组合</h2>
+  <form method="post" action="/copy-generation/keyword" class="settings-form">
+    <div class="field-grid">
+      <label><span>站点代码</span><input type="text" name="site_code" value="{{ keyword_form.site_code if keyword_form else 'DE' }}"></label>
+      <label><span>每条上限</span><input type="number" name="max_chars" value="{{ keyword_form.max_chars if keyword_form else 249 }}"></label>
+      <label><span>生成条数</span><input type="number" name="generate_count" value="{{ keyword_form.generate_count if keyword_form else 20 }}"></label>
+    </div>
+    <label><span>关键词池</span><textarea name="keyword_pool" rows="8">{{ keyword_form.keyword_pool if keyword_form else '' }}</textarea></label>
+    <button type="submit">生成关键词</button>
+  </form>
+  {% if keyword_result %}
+  <div class="result-box">
+    <strong>生成结果</strong>
+    <ol class="preview-list">
+      {% for line in keyword_result.generated %}
+      <li>{{ line }}</li>
+      {% endfor %}
+    </ol>
+    <p>命中违规词：{{ keyword_result.violations_found|join("、") if keyword_result.violations_found else "无" }}</p>
+    <form method="post" action="/copy-generation/export">
+      <input type="hidden" name="export_kind" value="keyword">
+      {% for line in keyword_result.generated %}
+      <input type="hidden" name="generated_lines" value="{{ line }}">
+      {% endfor %}
+      <button type="submit" class="secondary-button">导出关键词结果</button>
+    </form>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

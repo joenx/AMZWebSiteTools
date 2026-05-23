@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>快速查看 1 个文件</h1>
+  <form method="post" enctype="multipart/form-data" action="/aba/single-view">
+    <div class="field-grid" style="margin-bottom:16px;">
+      <label><span>关键词包含</span><input type="text" name="keyword_contains" value="{{ keyword_contains }}"></label>
+      <label><span>排名最小值</span><input type="number" name="rank_min" value="{{ rank_min }}"></label>
+      <label><span>排名最大值</span><input type="number" name="rank_max" value="{{ rank_max }}"></label>
+      <label><span>重新上传文件</span><input type="file" name="aba_file" required></label>
+    </div>
+    <button type="submit">执行筛选</button>
+  </form>
+  <div class="action-row" style="margin-bottom:16px;">
+    <button type="button" data-aba-select-all-page="single">全选当前页</button>
+    <button type="button" class="secondary-button" data-aba-select-all-filtered="single">全选当前筛选结果</button>
+    <button type="button" class="secondary-button" data-aba-clear-selection="single">清空勾选</button>
+    <button type="button" class="secondary-button" data-aba-copy-selected="single">复制已勾选</button>
+    <button type="submit" form="aba-single-export-form" class="secondary-button">导出已勾选</button>
+  </div>
+  <div id="aba-selection-status-single" class="result-box" style="min-height:auto;">当前未选择关键词</div>
+  <form id="aba-single-export-form" method="post" action="/aba/export-selection">
+    <input type="hidden" name="task_id" value="{{ task_id }}">
+    <input type="hidden" name="export_type" value="single">
+    <input type="hidden" name="site" value="{{ meta.site }}">
+    <input type="hidden" name="period" value="{{ meta.period }}">
+    <input type="hidden" name="scope" value="{{ meta.scope }}">
+    <table class="scan-table">
+    <thead>
+      <tr>
+        <th>勾选</th>
+        <th>关键词</th>
+        <th>排名</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td><input type="checkbox" name="keywords" value="{{ row['搜索词'] }}" data-aba-checkbox="single"></td>
+        <td><a href="/aba/trend-view?site={{ meta.site }}&scope={{ meta.scope }}&keyword={{ row['搜索词'] }}">{{ row["搜索词"] }}</a></td>
+        <td>{{ row["搜索频率排名"] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    </table>
+  </form>
+</section>
+{% endblock %}

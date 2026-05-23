@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>查看某个词的月趋势</h1>
+  <form method="get" action="/aba/trend-view" class="settings-form">
+    <div class="field-grid">
+      <label><span>站点</span><input type="text" name="site" value="DE"></label>
+      <label><span>数据范围</span><input type="text" name="scope" value="full"></label>
+      <label><span>关键词</span><input type="text" name="keyword" value=""></label>
+    </div>
+    <button type="submit">查看月趋势</button>
+  </form>
+</section>
+{% endblock %}

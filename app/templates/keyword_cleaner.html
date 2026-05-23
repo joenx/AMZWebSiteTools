@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>关键词清洗</h1>
+  <p>一行一个关键词，检测违规词后可以去重、删除命中行，并保留剩余结果。</p>
+  <form class="keyword-form" id="keyword-cleaner-form">
+    <label>
+      <span>站点代码</span>
+      <input type="text" name="site_code" value="DE">
+    </label>
+    <label>
+      <span>关键词</span>
+      <textarea name="keywords" rows="10" placeholder="一行一个关键词"></textarea>
+    </label>
+    <div class="action-row">
+      <button type="button" data-keyword-action="detect">检测违规词</button>
+      <button type="button" class="secondary-button" data-keyword-action="deduplicate">检测前去重</button>
+      <button type="button" class="secondary-button" data-keyword-action="remove">删除命中行</button>
+    </div>
+  </form>
+</section>
+<section class="card">
+  <h2>检测结果</h2>
+  <div class="result-grid">
+    <div>
+      <h2>命中违规词</h2>
+      <div id="matched-terms" class="result-box">暂无结果</div>
+    </div>
+    <div>
+      <h2>剩余关键词</h2>
+      <textarea id="remaining-keywords" rows="10" readonly>暂无结果</textarea>
+    </div>
+  </div>
+</section>
+{% endblock %}

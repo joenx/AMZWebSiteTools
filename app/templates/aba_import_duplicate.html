@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>导入历史 Full</h1>
+  <p>检测到重复快照，请选择后续操作。</p>
+  <form method="post" action="/aba/import-history/duplicate-action">
+    <input type="hidden" name="pending_id" value="{{ pending_id }}">
+    <input type="hidden" name="site" value="{{ site }}">
+    <input type="hidden" name="period" value="{{ period }}">
+    <input type="hidden" name="report_date" value="{{ report_date }}">
+    <input type="hidden" name="scope" value="{{ scope }}">
+    <div class="action-row">
+      <button type="submit" name="action" value="skip">跳过</button>
+      <button type="submit" name="action" value="overwrite" class="secondary-button">覆盖</button>
+      <button type="submit" name="action" value="cancel" class="secondary-button">取消</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

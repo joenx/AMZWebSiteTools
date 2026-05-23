@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>ABA关键词分析</h1>
+  <p>围绕 4 类任务入口，处理历史入库、单文件查看、双文件比较和月趋势分析。</p>
+</section>
+
+<section class="card">
+  <div class="tool-grid">
+    <form class="workbench-item" method="post" enctype="multipart/form-data" action="/aba/import-history">
+      <strong>导入历史 Full</strong>
+      <span>将 full 文件正式入库，沉淀为历史可查询数据。</span>
+      <input type="file" name="aba_file" required>
+      <button type="submit">开始导入</button>
+    </form>
+    <form class="workbench-item" method="post" enctype="multipart/form-data" action="/aba/single-view">
+      <strong>快速查看 1 个文件</strong>
+      <span>查看单个 ABA 文件，支持筛选、勾选、复制和导出。</span>
+      <input type="file" name="aba_file" required>
+      <button type="submit">开始查看</button>
+    </form>
+    <form class="workbench-item" method="post" enctype="multipart/form-data" action="/aba/compare-view">
+      <strong>快速比较 2 个文件</strong>
+      <span>比较两期 ABA 文件，查看上升、下降、新晋和掉出结果。</span>
+      <input type="file" name="base_file" required>
+      <input type="file" name="compare_file" required>
+      <button type="submit">开始比较</button>
+    </form>
+    <form class="workbench-item" method="get" action="/aba/trend-view">
+      <strong>查看某个词的月趋势</strong>
+      <span>查看关键词在历史 full Month 数据中的月度趋势。</span>
+      <input type="text" name="site" value="DE" placeholder="站点">
+      <input type="text" name="scope" value="full" placeholder="数据范围">
+      <input type="text" name="keyword" placeholder="关键词">
+      <button type="submit">查看趋势</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

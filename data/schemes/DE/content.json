@@ -1,0 +1,9 @@
+{
+  "site_code": "DE",
+  "name": "content",
+  "selected_fields": [
+    "item_name",
+    "bullet_point1",
+    "product_description"
+  ]
+}

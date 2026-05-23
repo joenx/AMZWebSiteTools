@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h1>快速比较 2 个文件</h1>
+  <form method="post" enctype="multipart/form-data" action="/aba/compare-view" class="settings-form">
+    <div class="field-grid" style="margin-bottom:16px;">
+      <label><span>关键词包含</span><input type="text" name="keyword_contains" value="{{ keyword_contains }}"></label>
+      <label>
+        <span>变化类型</span>
+        <select name="change_type">
+          <option value="">全部</option>
+          <option value="上升" {% if change_type == "上升" %}selected{% endif %}>上升</option>
+          <option value="下降" {% if change_type == "下降" %}selected{% endif %}>下降</option>
+          <option value="不变" {% if change_type == "不变" %}selected{% endif %}>不变</option>
+          <option value="新晋" {% if change_type == "新晋" %}selected{% endif %}>新晋</option>
+          <option value="掉出" {% if change_type == "掉出" %}selected{% endif %}>掉出</option>
+        </select>
+      </label>
+      <label><span>对比期排名最小值</span><input type="number" name="compare_rank_min" value="{{ compare_rank_min }}"></label>
+      <label><span>对比期排名最大值</span><input type="number" name="compare_rank_max" value="{{ compare_rank_max }}"></label>
+      <label><span>变化值最小值</span><input type="number" name="change_value_min" value="{{ change_value_min }}"></label>
+      <label><span>变化值最大值</span><input type="number" name="change_value_max" value="{{ change_value_max }}"></label>
+      <label><span>重新上传基准文件</span><input type="file" name="base_file" required></label>
+      <label><span>重新上传对比文件</span><input type="file" name="compare_file" required></label>
+    </div>
+    <button type="submit">执行筛选</button>
+  </form>
+  <div class="tool-grid" style="margin-bottom:16px;">
+    <div class="workbench-item"><strong>总数</strong><span>{{ summary.total }}</span></div>
+    <div class="workbench-item"><strong>上升</strong><span>{{ summary.up }}</span></div>
+    <div class="workbench-item"><strong>下降</strong><span>{{ summary.down }}</span></div>
+    <div class="workbench-item"><strong>新晋</strong><span>{{ summary.new }}</span></div>
+    <div class="workbench-item"><strong>掉出</strong><span>{{ summary.dropped }}</span></div>
+  </div>
+  <form id="aba-compare-export-form" method="post" action="/aba/export-selection">
+    <input type="hidden" name="task_id" value="{{ task_id }}">
+    <input type="hidden" name="export_type" value="compare">
+    <input type="hidden" name="site" value="{{ site }}">
+    <input type="hidden" name="period" value="{{ period }}">
+    <input type="hidden" name="scope" value="{{ scope }}">
+    <div class="action-row" style="margin-bottom:16px;">
+      <button type="button" data-aba-select-all-page="compare">全选当前页</button>
+      <button type="button" class="secondary-button" data-aba-select-all-filtered="compare">全选当前筛选结果</button>
+      <button type="button" class="secondary-button" data-aba-clear-selection="compare">清空勾选</button>
+      <button type="button" class="secondary-button" data-aba-copy-selected="compare">复制已勾选</button>
+      <button type="submit" class="secondary-button">导出已勾选</button>
+    </div>
+    <div id="aba-selection-status-compare" class="result-box" style="min-height:auto;">当前未选择关键词</div>
+    <table class="scan-table">
+    <thead>
+      <tr>
+        <th>勾选</th>
+        <th>关键词</th>
+        <th>基准期排名</th>
+        <th>对比期排名</th>
+        <th>排名变化值</th>
+        <th>变化方向</th>
+        <th>新晋词</th>
+        <th>掉出榜单</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td><input type="checkbox" name="keywords" value="{{ row['关键词'] }}" data-aba-checkbox="compare"></td>
+        <td><a href="/aba/trend-view?site={{ site }}&scope={{ scope }}&keyword={{ row['关键词'] }}">{{ row["关键词"] }}</a></td>
+        <td>{{ row["基准期排名"] }}</td>
+        <td>{{ row["对比期排名"] }}</td>
+        <td>{{ row["排名变化值"] }}</td>
+        <td>{{ row["变化方向"] }}</td>
+        <td>{{ "是" if row["新晋词"] else "" }}</td>
+        <td>{{ "是" if row["掉出榜单"] else "" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    </table>
+  </form>
+</section>
+{% endblock %}
